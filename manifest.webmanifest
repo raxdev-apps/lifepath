@@ -1,0 +1,18 @@
+{
+  "name": "Life Path – igra o življenju",
+  "short_name": "Life Path",
+  "description": "Od konca osnovne šole do izhoda iz rat race. Topla poučna igra o času, energiji in denarju.",
+  "lang": "sl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF4E6",
+  "theme_color": "#FFF4E6",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
