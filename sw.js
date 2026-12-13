@@ -1,6 +1,6 @@
 /* Life Path · service worker – igra deluje brez interneta.
    Ob vsaki novi izdaji povečaj CACHE, da igralci dobijo novo različico. */
-const CACHE = 'lifepath-v2.0.2';
+const CACHE = 'lifepath-v2.0.3';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
