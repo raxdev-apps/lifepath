@@ -1149,8 +1149,11 @@ svg.emo.dot{width:.75em!important;height:.75em!important;vertical-align:-.05em}
 </style>
 <!-- RAXDEV Cloud: ena Google prijava, meni aplikacij in shranjevanje v oblak (mora biti pred kodo aplikacije) -->
 <script src="/assets/rx-cloud/rx-cloud.js"></script>
+<script src="/assets/rx-cloud/rx-shop.js?v=1.2"></script>
 <script>if (window.RXCloud) RXCloud.init({ app: 'life-path', compact: true, size: 38, slot: '[data-rx-slot]', theme: 'bg',
-  keys: ['lifesim_save_v1'],
+  keys: ['lifesim_save_v1', 'life-path_rx1'],
+  unpack: function (c, l) { return window.RXShop ? RXShop.cloudJoin('life-path_rx1', c, l) : c; },
+  isEmpty: function (s) { if (window.RXShop) RXShop.cloudSeen('life-path_rx1', s); return !s.lifesim_save_v1; },
   describe: function (s) { try { var d = JSON.parse(s.lifesim_save_v1); return d.name + ' · ' + (15 + Math.floor(d.month / 12)); } catch (e) { return ''; } } });</script>
 </head>
 <body>
@@ -1426,6 +1429,12 @@ function accParts(a,hc){
   if(a==='band') return `<path d="M-12.8 112.8 Q0 106.4 12.8 112.8 L12.6 115.2 Q0 109 -12.6 115.2Z" fill="#B58CF0"/>`;
   return '';
 }
+// kupljena ali prislužena oprema iz trgovine, samo na igralčevem liku
+function rxWear(){
+  if(!SHOP) return '';
+  return (rxOn('zlat_metuljcek')?`<path d="M0 135L-6.500 131.500v7zM0 135l6.500-3.500v7z" fill="#FFC15E" stroke="#B57810" stroke-width=".7" stroke-linejoin="round"/><circle cx="0" cy="135" r="1.700" fill="#FFF0B8" stroke="#B57810" stroke-width=".6"/>`:'')
+    +(rxOn('zlata_krona')?`<path d="M-9 109L-10.500 100l5 3.600L0 98.500l5.500 5.100 5-3.600L9 109z" fill="#FFC15E" stroke="#B57810" stroke-width=".8" stroke-linejoin="round"/><circle cx="0" cy="105.800" r="1.400" fill="#E8466A"/>`:'');
+}
 // celotna postava: (0,185) so stopala, glava (0,119)
 function personG(av,mood,outfit,col){
   av = av||defaultAvatar(1);
@@ -1439,7 +1448,7 @@ function personG(av,mood,outfit,col){
   const sleeve = outfit==='office'?'#F4F1EA':outfit==='work'?'#6E8CA8':outfit==='biz'?'#3A3850':outfit==='pajama'?'#BFDDF2':col;
   const arms = `<rect x="${-w/2-4.6}" y="133" width="6" height="21" rx="3" fill="${sleeve}" transform="rotate(8 ${-w/2-1.6} 133)"/><rect x="${w/2-1.4}" y="133" width="6" height="21" rx="3" fill="${sleeve}" transform="rotate(-8 ${w/2+1.6} 133)"/><circle cx="${-w/2-3.8}" cy="155" r="2.8" fill="${skin}"/><circle cx="${w/2+3.8}" cy="155" r="2.8" fill="${skin}"/>`;
   const bag = outfit==='hs' ? `<rect x="${w/2-2}" y="135" width="9" height="16" rx="3.5" fill="#5B8DEF"/><rect x="${w/2-0.5}" y="142" width="6" height="5" rx="1.5" fill="#4A78D6"/>` : '';
-  return `<g>${hb}${bag}${legs}${shoes}${arms}${outfitParts(outfit,w,col)}<rect x="-3" y="127" width="6" height="6" rx="2" fill="${shade(skin,-.08)}"/><circle cx="-12.4" cy="120.5" r="2.6" fill="${skin}"/><circle cx="12.4" cy="120.5" r="2.6" fill="${skin}"/><circle cx="0" cy="119" r="12.5" fill="${skin}"/>${hf}${faceParts(mood)}${accParts(av.acc,hc)}</g>`;
+  return `<g>${hb}${bag}${legs}${shoes}${arms}${outfitParts(outfit,w,col)}<rect x="-3" y="127" width="6" height="6" rx="2" fill="${shade(skin,-.08)}"/><circle cx="-12.4" cy="120.5" r="2.6" fill="${skin}"/><circle cx="12.4" cy="120.5" r="2.6" fill="${skin}"/><circle cx="0" cy="119" r="12.5" fill="${skin}"/>${hf}${faceParts(mood)}${accParts(av.acc,hc)}${av===(S&&S.avatar)?rxWear():''}</g>`;
 }
 const SHIRT = {uravnotezen:'#FF8A5B',sportnik:'#3FAE5A',ucenjak:'#5B8DEF',podjetnik:'#E8A020',druzaben:'#FF6F9F'};
 function avatarSVG(av,o={}){
@@ -1550,7 +1559,7 @@ function log(type,text){ if(!S) return; S.logId=(S.logId||0)+1; S.log.unshift({i
 function badge(id,name,icon){
   if(S.badges.some(b=>b.id===id)) return;
   const b = BADGES[id]||{};
-  S.lastWin=S.month;
+  S.lastWin=S.month; rxEarn(80);
   S.badges.push({id, name:name||b.name, icon:icon||b.icon||'🏆', when:dateLabel(), age:age()});
   log('good',(EN?`🏆 New badge: ${icon||b.icon} ${name||b.name}`:`🏆 Nova značka: ${icon||b.icon} ${name||b.name}`));
 }
@@ -2057,8 +2066,10 @@ const A = {
     const yr=(S.mScores||[]).filter(x=>x.y===before.y);
     f.best = yr.length>=2 && yr.every(x=>f.score>x.s);
     S.mScores=(S.mScores||[]).concat({y:before.y,m:before.m,s:f.score}).slice(-24);
+    rxEarn(15); if(S.free&&SHOP) SHOP.big('svoboda');
     FX.hold=true; save(); refresh(); showFlip(f);
   },
+  shop(){ if(!SHOP) return; if(UI.modal) A.closeUI(); SHOP.open('shop'); },
   theme(){ setTheme(curTheme()==='dark'?'light':'dark'); refresh(); },
   av(k,v){ UI.av[k]=v; refresh(); },
   avRandom(){ UI.av=defaultAvatar(); UI.av.hairColor=Math.floor(Math.random()*8); refresh(); },
@@ -2327,11 +2338,11 @@ const MISSIONS = [
 ];
 function lvl(xp){ return Math.floor(Math.sqrt(Math.max(0,fin(xp))/120))+1; }
 function lvlRange(l){ return [120*(l-1)*(l-1), 120*l*l]; }
-function addXP(n){ const b=lvl(S.xp); S.xp=fin(S.xp)+n; const a=lvl(S.xp); if(a>b){ FX.levelUp=a; log('good',(EN?`⭐ New level: ${a}!`:`⭐ Nova raven: ${a}!`)); } }
+function addXP(n){ const b=lvl(S.xp); S.xp=fin(S.xp)+n; const a=lvl(S.xp); if(a>b){ rxEarn(100); FX.levelUp=a; log('good',(EN?`⭐ New level: ${a}!`:`⭐ Nova raven: ${a}!`)); } }
 function curMission(){ return MISSIONS.find(m=>!S.missions.includes(m.id)); }
 function checkMissions(){
   const done=[];
-  for(const m of MISSIONS){ let ok=false; try{ ok=m.chk(); }catch(e){} if(ok && !S.missions.includes(m.id)){ S.missions.push(m.id); addXP(m.xp); log('good',(EN?`🎯 Mission complete: ${m.t} (+${m.xp} XP)`:`🎯 Misija opravljena: ${m.t} (+${m.xp} XP)`)); done.push(m); } }
+  for(const m of MISSIONS){ let ok=false; try{ ok=m.chk(); }catch(e){} if(ok && !S.missions.includes(m.id)){ S.missions.push(m.id); addXP(m.xp); rxEarn(100); log('good',(EN?`🎯 Mission complete: ${m.t} (+${m.xp} XP)`:`🎯 Misija opravljena: ${m.t} (+${m.xp} XP)`)); done.push(m); } }
   if(done.length){ FX.mDone=(FX.mDone||[]).concat(done); save(); }
   return done;
 }
@@ -3095,6 +3106,30 @@ function appbarHTML(){
 }
 function gButton(){ return '<span data-rx-slot></span>'; }
 
+/* ---------- RAXDEV EKONOMIJA (mRX · RX · 💎) · trgovina je v skupni /assets/rx-cloud/rx-shop.js ----------
+   Cene morajo biti enake kot v tabeli rx_shop_items (app 'life-path'). Evri so denar v igri in se z 💎 ne kupujejo. */
+var SHOP=null;
+const rxOn = id => !!(SHOP && SHOP.active(id));
+function rxEarn(n){ if(SHOP) SHOP.earn(n); }
+if(HAS_DOM && window.RXShop){
+  window.RX_ECONOMY_APP={sl:['mRX zaslužiš z vsakim odigranim korakom, misijami, značkami in novimi ravnmi.','Evri so denar v igri. Z 💎 jih ne moreš kupiti.','Zlati metuljček in krona sta brezplačna po 7 in 14 dneh igranja.','Za finančno svobodo dobiš 1 💎.'],en:['You earn mRX with every step you play, missions, badges and new levels.','Euros are in-game money. You can’t buy them with 💎.','The golden bow tie and crown are free after 7 and 14 days of play.','Financial freedom gives you 1 💎.']};
+  const sv=b=>`<svg viewBox="0 0 54 54">${b}</svg>`;
+  try{ SHOP=RXShop.init({app:'life-path',noBuy:true,key:'life-path_rx1',lang:()=>EN?'en':'sl',walletSrc:window.RX_WALLET_SRC,test:window.RX_TEST,
+    theme:{acc:'#E86E3E',acci:'#fff',accd:'#A8471F'},toast:m=>toast(m),sound:k=>sfx(k==='win'?'badge':'click'),
+    onChange:()=>{ if(S && !UI.modal && !FX.hold) refresh(); },
+    items:[
+    {id:'toplice',gem:1,icon:sv('<path d="M7 30h40v6a11 11 0 0 1-11 11H18A11 11 0 0 1 7 36z" fill="#5BB8E8"/><path d="M18 8q5 5 0 10t0 8M27 6q5 6 0 11t0 9M36 8q5 5 0 10t0 8" stroke="#E86E3E" stroke-width="3.500" fill="none" stroke-linecap="round"/>'),
+     t:{sl:['Vikend v toplicah','Energija +30 in zdravje +5 takoj. Enkrat na mesec v igri.'],en:['Spa weekend','Energy +30 and health +5 right away. Once per game month.']},
+     wait:{sl:'naslednji mesec v igri, z bloki počitka',en:'next month in the game, with rest blocks'},
+     ready:()=>{ if(!S||S.over) return EN?'Start a game first.':'Najprej začni igro.'; if(S.rxSpa===S.month) return EN?'You have already been to the spa this month.':'Ta mesec si že bil/a v toplicah.'; if(S.stats.ene>=75) return EN?'You have plenty of energy.':'Energije imaš dovolj.'; return true; },
+     give:()=>{ S.rxSpa=S.month; S.stats.ene=clamp(S.stats.ene+30,0,100); S.stats.zdr=clamp(S.stats.zdr+5,0,100); log('good',EN?'♨️ Spa weekend: energy +30, health +5.':'♨️ Vikend v toplicah: energija +30, zdravje +5.'); save(); }},
+    {id:'zlat_metuljcek',gem:3,once:true,days:7,toggle:true,icon:sv('<path d="M27 27L8 15v24zM27 27l19-12v24z" fill="#FFC15E" stroke="#B57810" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="27" r="5" fill="#FFF0B8" stroke="#B57810" stroke-width="2"/>'),
+     t:{sl:['Zlati metuljček','Tvoj lik nosi zlat metuljček.'],en:['Golden bow tie','Your character wears a golden bow tie.']}},
+    {id:'zlata_krona',gem:5,once:true,days:14,toggle:true,icon:sv('<path d="M8 40L5 17l12 9L27 10l10 16 12-9-3 23z" fill="#FFC15E" stroke="#B57810" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="33" r="4" fill="#E8466A"/>'),
+     t:{sl:['Zlata krona','Tvoj lik nosi zlato krono, tudi na sliki ob imenu.'],en:['Golden crown','Your character wears a golden crown, also in the picture by your name.']}}]});
+  }catch(e){ SHOP=null; console.warn('RXShop',e); }
+}
+
 /* ---------- PREDSTRAN ---------- */
 function renderLanding(){
   const saved=loadSave(), av=defaultAvatar(4242);
@@ -3218,6 +3253,7 @@ function settingsHTML(){
   </div>
   <div class="sgrp"><small>Game</small><div class="btnrow" style="margin-top:0">
     ${S?(EN?`<button class="sm" onclick="A.saveOpen()">${icon('save',16)} Save / load</button>`:`<button class="sm" onclick="A.saveOpen()">${icon('save',16)} Shrani / naloži</button>`):''}
+    ${SHOP?`<button class="sm" onclick="A.shop()">💎 Shop · mRX · RX · 💎</button>`:''}
     <button class="sm" onclick="A.news()">✨ What's new</button>
     ${S?(EN?`<button class="sm danger" onclick="UI.modal=null;A.restartAsk()">${icon('reset',16)} New game</button>`:`<button class="sm danger" onclick="UI.modal=null;A.restartAsk()">${icon('reset',16)} Nova igra</button>`):''}</div></div>
   <div class="sgrp"><small>About</small><div class="small mut">${GAME_NAME} v${VERSION} · by <a href="${RAXDEV_URL}" target="_blank" rel="noopener" style="color:inherit;font-weight:900">RAXDEV</a> · No tracking or cookies. Fonts Nunito, DM Sans and Poppins (OFL).</div></div>
@@ -3248,6 +3284,7 @@ function settingsHTML(){
   </div>
   <div class="sgrp"><small>Igra</small><div class="btnrow" style="margin-top:0">
     ${S?(EN?`<button class="sm" onclick="A.saveOpen()">${icon('save',16)} Save / load</button>`:`<button class="sm" onclick="A.saveOpen()">${icon('save',16)} Shrani / naloži</button>`):''}
+    ${SHOP?`<button class="sm" onclick="A.shop()">💎 Trgovina · mRX · RX · 💎</button>`:''}
     <button class="sm" onclick="A.news()">✨ Kaj je novega</button>
     ${S?(EN?`<button class="sm danger" onclick="UI.modal=null;A.restartAsk()">${icon('reset',16)} New game</button>`:`<button class="sm danger" onclick="UI.modal=null;A.restartAsk()">${icon('reset',16)} Nova igra</button>`):''}</div></div>
   <div class="sgrp"><small>O igri</small><div class="small mut">${GAME_NAME} v${VERSION} · by <a href="${RAXDEV_URL}" target="_blank" rel="noopener" style="color:inherit;font-weight:900">RAXDEV</a> · Brez sledenja in piškotkov. Pisave Nunito, DM Sans in Poppins (OFL).</div></div>
