@@ -3112,7 +3112,7 @@ var SHOP=null;
 const rxOn = id => !!(SHOP && SHOP.active(id));
 function rxEarn(n){ if(SHOP) SHOP.earn(n); }
 if(HAS_DOM && window.RXShop){
-  window.RX_ECONOMY_APP={sl:['mRX zaslužiš z vsakim odigranim korakom, misijami, značkami in novimi ravnmi.','Evri so denar v igri. Z 💎 jih ne moreš kupiti.','Zlati metuljček in krona sta brezplačna po 7 in 14 dneh igranja.','Za finančno svobodo dobiš 1 💎.'],en:['You earn mRX with every step you play, missions, badges and new levels.','Euros are in-game money. You can’t buy them with 💎.','The golden bow tie and crown are free after 7 and 14 days of play.','Financial freedom gives you 1 💎.']};
+  window.RX_ECONOMY_APP={sl:['mRX zaslužiš z vsakim odigranim korakom, misijami, značkami in novimi ravnmi.','Evri so denar v igri. Z 💎 jih ne moreš kupiti.','Zlati metuljček in krona sta brezplačna po 7 in 14 dneh igranja.','Za finančno svobodo dobiš 10 💎.'],en:['You earn mRX with every step you play, missions, badges and new levels.','Euros are in-game money. You can’t buy them with 💎.','The golden bow tie and crown are free after 7 and 14 days of play.','Financial freedom gives you 10 💎.']};
   const sv=b=>`<svg viewBox="0 0 54 54">${b}</svg>`;
   try{ SHOP=RXShop.init({app:'life-path',noBuy:true,key:'life-path_rx1',lang:()=>EN?'en':'sl',walletSrc:window.RX_WALLET_SRC,test:window.RX_TEST,
     theme:{acc:'#E86E3E',acci:'#fff',accd:'#A8471F'},toast:m=>toast(m),sound:k=>sfx(k==='win'?'badge':'click'),
